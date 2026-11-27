@@ -2,19 +2,19 @@
 
 import os
 
-from civiccore import __version__ as CIVICCORE_VERSION
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
+from townlight_core import __version__ as CIVICCORE_VERSION
 
 from civiclibrary import __version__
 from civiclibrary.collection import draft_collection_guidance
-from civiclibrary.policy import LibraryPolicySource, answer_policy_question
 from civiclibrary.persistence import (
     LibraryWorkpaperRepository,
     StoredCollectionGuidance,
     StoredProgramAnswer,
 )
+from civiclibrary.policy import LibraryPolicySource, answer_policy_question
 from civiclibrary.programs import LibraryProgram, answer_program_question
 from civiclibrary.public_ui import render_public_lookup_page
 from civiclibrary.reference import CollectionItem, search_collection_metadata

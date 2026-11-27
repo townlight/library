@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased 0.2.0]
+
+### Added
+
+- Candidate Windows 1.11.0.1 library program workflow: staff draft with title, date, time, location, description, and private notes; local-admin source approval that does not publish; handoff into the existing Communications preview/review/schedule draft; exact published Records archive and verified durable source/article/archive links.
+- New Windows source drafts persist at profile data `library.sqlite3` under host-managed backup and recovery; private notes are excluded via the public allowlist.
+- Candidate dependency on `townlight-core==1.3.0.dev2`.
+
+### Pending
+
+- Qualification of the candidate source workflow; no release is claimed.
+
 ## [0.1.1] - 2026-04-28
 
 ### Added
