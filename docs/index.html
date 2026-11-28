@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Townlight Library v0.1.1</title>
+  <title>Townlight Library · Townlight Windows 1.11.0.1</title>
   <style>
     :root{--ink:#221818;--accent:#8a3b2f;--line:#dec3bd;--card:#fff8f4}
     body{margin:0;font-family:Aptos,Segoe UI,sans-serif;background:linear-gradient(135deg,#fff1ec,#f6f0ff);color:var(--ink)}
@@ -18,23 +18,17 @@
 </head>
 <body>
 <main>
-  <span class="badge">Shipping v0.1.1</span>
-  <h1>Library support that protects patron privacy.</h1>
-  <p>Townlight Library helps library staff draft cited policy answers, answer program questions, persist optional program/collection workpapers, search collection metadata without patron records, and prepare collection-development guidance for librarian review.</p>
+  <h1>Townlight Library</h1>
+  <p>Townlight Library 0.2.0 is included in Townlight Windows 1.11.0.1. Approve the source in Library, review and deliver it in Communications, then link the exact published archive from Records.</p>
+  <p><a href="https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1">Signed Windows installer and acceptance</a> · <a href="https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md">Townlight staff integration guide</a> · <a href="https://townlight.github.io/versions.html">Versions and modules</a></p>
   <section class="grid">
-    <article class="card"><h2>For Staff</h2><p>Draft policy answers, program replies, reference suggestions, and collection guidance that librarians verify before use.</p></article>
-    <article class="card"><h2>For IT</h2><p>FastAPI runtime pinned to <code>civiccore==0.3.0</code>, optional persistence with <code>CIVICLIBRARY_WORKPAPER_DB_URL</code>, deterministic tests, and no ILS writes.</p></article>
-    <article class="card"><h2>Privacy Boundary</h2><p>Patron records are out of scope; v0.1.1 works only with public policies, program information, and collection metadata.</p></article>
+    <article class="card"><h2>Staff workflow</h2><p>Draft the title, schedule, location, description, and private notes. The local administrator approves the exact revision. Send the approved revision to Communications for review, approval, and scheduling. Archive the exact published revision in Records. Verify the Library link.</p></article><article class="card"><h2>Data boundaries</h2><p>Keep patron data in the library system. This workflow covers public program information and excludes patron accounts, program registration, circulation, holds, fines, and ILS integration.</p></article><article class="card"><h2>Installed verification</h2><p>Fresh hosted Windows acceptance covered Library publication. On two physical PCs the scheduled portal post, matching test email, and Records archive were verified after the desktop closed. The complete two-PC workflow was interrupted before final sign-off.</p></article>
   </section>
   <section class="card" style="margin-top:24px">
     <h2>Architecture</h2>
     <img src="architecture-civiclibrary.svg" alt="Townlight Library architecture diagram" style="width:100%;height:auto">
   </section>
-  <section class="card" style="margin-top:24px">
-    <h2>Boundaries</h2>
-    <p>Townlight Library v0.1.1 does not access patron records, integrate with an ILS, replace professional reference service, provide legal advice, call live LLMs, or ship library connector runtime.</p>
-  </section>
-  <p>Repository: <a href="https://github.com/townlight/library">github.com/CivicSuite/civiclibrary</a></p>
+  <p>Repository and user manual at <a href="https://github.com/townlight/library">townlight/library</a>.</p>
 </main>
 </body>
 </html>
