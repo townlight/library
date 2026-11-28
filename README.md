@@ -1,16 +1,24 @@
-> **Candidate source — under qualification.** This is the Townlight Library source for the Windows 1.11.0.1 candidate workflow, outside the known-good released Windows 1.10.0.1 baseline. The new public program workflow is under qualification; there is no release yet. Historical examples, package names and dependency pins below describe the older foundation and must not be used as current suite installation instructions. Use the [released Windows suite, current modules and acceptance limits](https://townlight.github.io/versions.html).
-
 <a id="civiclibrary"></a>
 
 # Townlight Library
 
-## Current 0.2.0 candidate source
+Townlight Library 0.2.0 is included in Townlight Windows 1.11.0.1. Approve the source in Library, review and deliver it in Communications, then link the exact published archive from Records.
 
-Townlight Library 0.2.0 candidate adds a staff program workflow for title, date, time, location, description, and private notes. Staff draft entries remain local until an authorized local admin approves the source. Source approval does not publish. Handoff fills the existing Communications preview/review/schedule draft for website and email; staff still review, approve, and schedule it. After publication, the exact Records archive entry and verified durable source, article, and archive links update the article id/article revision and refresh the Records receipt.
+[Signed Windows installer and acceptance](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
 
-Private notes are excluded via the public allowlist. Existing stateless and `CIVICLIBRARY_WORKPAPER_DB_URL` settings govern only the historical prototype helpers; new Windows source drafts persist at profile data `library.sqlite3` under host-managed backup and recovery. No patron, registration, or circulation features are included.
+## Windows workflow
 
-## Historical standalone foundation (v0.1.1)
+Draft the title, schedule, location, description, and private notes. The local administrator approves the exact revision. Send the approved revision to Communications for review, approval, and scheduling. Archive the exact published revision in Records. Verify the Library link.
+
+Keep patron data in the library system. This workflow covers public program information and excludes patron accounts, program registration, circulation, holds, fines, and ILS integration.
+
+See the [user manual](USER-MANUAL.md) for the full procedure and recovery guidance.
+
+## Verification
+
+Fresh hosted Windows acceptance covered Library publication. On two physical PCs the scheduled portal post, matching test email, and Records archive were verified after the desktop closed. The complete two-PC workflow was interrupted before final sign-off.
+
+## Historical standalone foundation
 
 Townlight Library v0.1.1 ships the municipal library support foundation for Townlight: cited library policy Q&A, program and event Q&A, optional database-backed program/collection workpapers, reference assistance over collection metadata, collection development guidance, FastAPI runtime, public sample UI, docs, tests, browser QA, and release gates.
 
@@ -23,7 +31,7 @@ python -m pip install -e ".[dev]"
 python -m uvicorn civiclibrary.main:app --host 127.0.0.1 --port 8143
 ```
 
-The current candidate module depends on `townlight-core==1.3.0.dev2`; historical foundation v0.1.1 used the older `civiccore` pin.
+The Windows component depends on `townlight-core==1.3.0.dev2`; historical foundation v0.1.1 used the older `civiccore` pin.
 
 Set `CIVICLIBRARY_WORKPAPER_DB_URL` to persist program answers and collection guidance. Without it, Townlight Library remains deterministic and stateless.
 

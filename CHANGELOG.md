@@ -1,16 +1,10 @@
 # Changelog
 
-## [Unreleased 0.2.0]
+## [0.2.0] - Townlight Windows 1.11.0.1
 
-### Added
-
-- Candidate Windows 1.11.0.1 library program workflow: staff draft with title, date, time, location, description, and private notes; local-admin source approval that does not publish; handoff into the existing Communications preview/review/schedule draft; exact published Records archive and verified durable source/article/archive links.
-- New Windows source drafts persist at profile data `library.sqlite3` under host-managed backup and recovery; private notes are excluded via the public allowlist.
-- Candidate dependency on `townlight-core==1.3.0.dev2`.
-
-### Pending
-
-- Qualification of the candidate source workflow; no release is claimed.
+- Draft the title, schedule, location, description, and private notes. The local administrator approves the exact revision. Send the approved revision to Communications for review, approval, and scheduling. Archive the exact published revision in Records. Verify the Library link.
+- Keep patron data in the library system. This workflow covers public program information and excludes patron accounts, program registration, circulation, holds, fines, and ILS integration.
+- Fresh hosted Windows acceptance covered Library publication. On two physical PCs the scheduled portal post, matching test email, and Records archive were verified after the desktop closed. The complete two-PC workflow was interrupted before final sign-off. See the [Suite release](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) for the exact signed installer and evidence.
 
 ## [0.1.1] - 2026-04-28
 

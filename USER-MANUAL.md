@@ -2,21 +2,35 @@
 
 # Townlight Library User Manual
 
-## Candidate Windows 0.2.0 workflow
+Townlight Library 0.2.0 is included in Townlight Windows 1.11.0.1. Approve the source in Library, review and deliver it in Communications, then link the exact published archive from Records.
 
-This section describes the Windows 1.11.0.1 candidate source under qualification, outside the known-good released 1.10.0.1 baseline; no release is claimed.
+[Signed Windows installer and acceptance](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
 
-Staff save a program entry with title, date, time, location, description, and private notes, then review the saved revision and hash. An authorized local admin approves the source. Approval does not publish. Handoff fills the existing Communications draft without autosave or publication; staff run review, approve, and schedule for the website and email. After publication, archive the exact Records entry, then verify the durable source, article, and archive links. The verified article id and article revision refresh the Records receipt. Historical revisions remain readable after restart. An SMTP receipt does not mean a human read the email. Private notes are excluded via the public allowlist.
+## Before you begin
 
-## Non-Technical Staff
+Use an authorized staff account in Townlight Windows. A shared installation uses the Townlight staff host. Check configured module access and the resident portal before a publication or resident delivery.
 
-Townlight Library helps library staff prepare cited policy answers, answer program and event questions, search collection metadata, draft collection-development guidance, and optionally retrieve saved program/collection workpapers.
+## Approve and publish library programs
 
-Librarians remain responsible for every answer, reference result, and collection guidance note. Townlight Library does not access patron records, connect to an ILS, manage circulation, place holds, assess fines, replace professional reference service, or replace library systems of record.
+1. Create a program draft with a title, date, time, location, public description, and any private notes in the staff field.
+2. Have an authorized local administrator approve the exact saved revision.
+3. Send the approved revision to Communications. Review, approve, and schedule the prepared draft for the public website and resident email.
+4. After delivery, read the public article and its source citation. Verify the exact publication, then archive that revision in Records.
+5. Attach or confirm the article ID and revision in Library. The verified Records receipt links the source, article revision, and archive.
 
-## IT / Technical (historical prototype)
+Keep patron data in the library system. This workflow covers public program information and excludes patron accounts, program registration, circulation, holds, fines, and ILS integration.
 
-The following install and API documentation is for the historical v0.1.1 prototype foundation; it is not the current Windows source workflow.
+## Data and recovery
+
+The shared Windows host keeps `library.sqlite3` in its authoritative data root. Follow the Suite backup instructions to preserve the full Data and configuration with writers stopped. After recovery, reopen the original IDs and compare the saved revisions and receipts.
+
+## Verification
+
+Fresh hosted Windows acceptance covered Library publication. On two physical PCs the scheduled portal post, matching test email, and Records archive were verified after the desktop closed. The complete two-PC workflow was interrupted before final sign-off.
+
+## Historical standalone helper setup
+
+These install and API examples describe the historical v0.1.1 foundation.
 
 Install with:
 
@@ -25,7 +39,7 @@ python -m pip install -e ".[dev]"
 python -m uvicorn civiclibrary.main:app --host 127.0.0.1 --port 8143
 ```
 
-Current candidate runtime dependency: `townlight-core==1.3.0.dev2`. Historical v0.1.1 prototype used `civiccore==0.3.0`.
+Windows component dependency: `townlight-core==1.3.0.dev2`. Historical v0.1.1 prototype used `civiccore==0.3.0`.
 
 Optional persistence: set `CIVICLIBRARY_WORKPAPER_DB_URL` to enable SQLAlchemy-backed program answer and collection-guidance records. Leave it unset for deterministic stateless operation.
 
