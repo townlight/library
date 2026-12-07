@@ -48,6 +48,7 @@ from townlight_core.source_approval.policy import (
     ensure_approval_allowed,
 )
 
+from civiclibrary import handoff as library_handoff
 from civiclibrary.publication import (
     Conflict,
     InvalidInput,
@@ -459,8 +460,25 @@ class LibraryPublicationPgRepository(LibraryPublicationRepository):
             except (TypeError, ValueError) as exc:
                 raise InvalidInput("records_receipt must be JSON serializable") from exc
         with self.engine.begin() as conn:
-            if _revision_row(conn, self.scope_id, identifier, revision) is None:
+            revision_row = _revision_row(conn, self.scope_id, identifier, revision)
+            if revision_row is None:
                 raise NotFound("revision not found")
+            approval = _approval_row(conn, self.scope_id, identifier, revision)
+            if approval is not None:
+                approver_id = str(approval["actor_id"])
+                approved_sha256 = str(approval["sha256"])
+            else:
+                approver_id = principal.actor_id.strip()
+                approved_sha256 = str(revision_row["sha256"])
+            handoff_row, delivered = library_handoff.record_link(
+                conn,
+                identifier=identifier,
+                revision=revision,
+                sha256=str(revision_row["sha256"]),
+                approver_id=approver_id,
+                article_id=article_id,
+                article_revision=article_revision,
+            )
             existing = (
                 conn.execute(
                     text(
@@ -530,6 +548,14 @@ class LibraryPublicationPgRepository(LibraryPublicationRepository):
                         raise Conflict("a different Records receipt is already attached")
                 else:
                     current_receipt = companion["receipt_json"]
+                if delivered is None:
+                    library_handoff.mark_delivered(
+                        conn,
+                        handoff_row,
+                        article_id=article_id,
+                        article_revision=article_revision,
+                        records_receipt=current_receipt,
+                    )
                 return {
                     "identifier": identifier,
                     "source_revision": revision,
@@ -538,6 +564,8 @@ class LibraryPublicationPgRepository(LibraryPublicationRepository):
                     "records_receipt": current_receipt,
                     "created_at": _iso(link["created_at"]),
                 }
+            if delivered is not None:
+                raise Conflict("the link handoff is delivered but its link row is missing")
             created = self._repository_for(conn).link(
                 self.scope_id,
                 identifier,
@@ -564,6 +592,13 @@ class LibraryPublicationPgRepository(LibraryPublicationRepository):
                         _canonical(records_receipt) if records_receipt is not None else None
                     ),
                 },
+            )
+            library_handoff.mark_delivered(
+                conn,
+                handoff_row,
+                article_id=article_id,
+                article_revision=article_revision,
+                records_receipt=records_receipt,
             )
             return {
                 "identifier": identifier,

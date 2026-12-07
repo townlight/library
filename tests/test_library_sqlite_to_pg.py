@@ -32,6 +32,8 @@ pytestmark = pytest.mark.skipif(
 )
 
 _TABLES = (
+    "townlight_core_handoff_receipts",
+    "townlight_core_handoffs",
     "townlight_core_source_links",
     "library_source_link_receipts",
     "townlight_core_source_approvals",
@@ -104,6 +106,7 @@ def _build_sqlite_store(path):
         7,
         {"receipt_id": "receipt-1", "archive_sha256": "a" * 64},
     )
+    repo.link_receipts(STAFF, second_item["id"], 1, "article-2", 3)
     return repo, [first["id"], second_item["id"]]
 
 
@@ -130,7 +133,8 @@ def test_migration_copies_every_revision_approval_and_link(tmp_path, engine):
         "items": 2,
         "revisions": 3,
         "approvals": 1,
-        "links": 1,
+        "links": 2,
+        "handoffs": 2,
     }
 
     pg_repo = LibraryPublicationPgRepository(engine)
@@ -154,13 +158,61 @@ def test_migration_copies_every_revision_approval_and_link(tmp_path, engine):
     assert current_after["approval"]["actor_id"] == current_before["approval"]["actor_id"]
     assert current_after["links"] == current_before["links"]
 
+    # Every migrated link gets exactly one delivered handoff as its first receipt.
+    with engine.connect() as connection:
+        handoffs = (
+            connection.execute(
+                sa.text(
+                    "SELECT h.source_id, h.source_revision, h.status, "
+                    "h.idempotency_key, r.receipt_json "
+                    "FROM townlight_core_handoffs AS h "
+                    "JOIN townlight_core_handoff_receipts AS r "
+                    "ON r.scope_id = h.scope_id AND r.handoff_id = h.handoff_id "
+                    "ORDER BY h.idempotency_key"
+                )
+            )
+            .mappings()
+            .all()
+        )
+    assert len(handoffs) == 2
+    assert {row["status"] for row in handoffs} == {"delivered"}
+    assert {row["source_revision"] for row in handoffs} == {1}
+    by_identifier = {row["source_id"]: row for row in handoffs}
+    assert set(by_identifier) == set(identifiers)
+    first_handoff = by_identifier[identifiers[0]]
+    second_handoff = by_identifier[identifiers[1]]
+    assert first_handoff["idempotency_key"] == f"{identifiers[0]}:1:article-1:7"
+    assert second_handoff["idempotency_key"] == f"{identifiers[1]}:1:article-2:3"
+    assert first_handoff["receipt_json"] == {
+        "article_id": "article-1",
+        "article_revision": 7,
+        "records_receipt": {"receipt_id": "receipt-1", "archive_sha256": "a" * 64},
+    }
+    assert second_handoff["receipt_json"] == {
+        "article_id": "article-2",
+        "article_revision": 3,
+        "records_receipt": None,
+    }
+
     # The SQLite file is untouched by the migration.
     assert sqlite_path.read_bytes() == before
 
     # A second run adds nothing.
     second = migrate(sqlite_path, engine)
-    assert second["inserted"] == {"items": 0, "revisions": 0, "approvals": 0, "links": 0}
-    assert second["skipped"] == {"items": 2, "revisions": 3, "approvals": 1, "links": 1}
+    assert second["inserted"] == {
+        "items": 0,
+        "revisions": 0,
+        "approvals": 0,
+        "links": 0,
+        "handoffs": 0,
+    }
+    assert second["skipped"] == {
+        "items": 2,
+        "revisions": 3,
+        "approvals": 1,
+        "links": 2,
+        "handoffs": 2,
+    }
     with engine.connect() as connection:
         counts = {
             table: connection.execute(sa.text(f"SELECT count(*) FROM {table}")).scalar()
@@ -169,4 +221,6 @@ def test_migration_copies_every_revision_approval_and_link(tmp_path, engine):
     assert counts["townlight_core_source_items"] == 2
     assert counts["townlight_core_source_revisions"] == 3
     assert counts["townlight_core_source_approvals"] == 1
-    assert counts["townlight_core_source_links"] == 1
+    assert counts["townlight_core_source_links"] == 2
+    assert counts["townlight_core_handoffs"] == 2
+    assert counts["townlight_core_handoff_receipts"] == 2
