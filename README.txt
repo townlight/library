@@ -34,7 +34,7 @@ Install:
 python -m pip install -e ".[dev]"
 python -m uvicorn civiclibrary.main:app --host 127.0.0.1 --port 8143
 
-The Windows component depends on townlight-core==1.3.0.dev2; historical foundation v0.1.1 used the older civiccore pin.
+The Windows component depends on townlight-core==1.3.0.dev3; historical foundation v0.1.1 used the older civiccore pin.
 
 Set CIVICLIBRARY_WORKPAPER_DB_URL to persist program answers and collection guidance. Without it, Townlight Library remains deterministic and stateless.
 
