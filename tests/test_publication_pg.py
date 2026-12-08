@@ -27,7 +27,7 @@ SECRET = "PRIVATE-NOTE-DO-NOT-EXPORT"
 
 
 @pytest.fixture()
-def repo(engine):
+def repo(engine):  # noqa: F811 - pytest fixture
     return LibraryPublicationPgRepository(engine)
 
 
@@ -177,7 +177,7 @@ def test_idempotent_receipt_links_and_restart_retain_versions(repo):
     assert reopened.public_snapshot(STAFF, item["id"])["links"][0]["article_id"] == "article-1"
 
 
-def _counts(engine):
+def _counts(engine):  # noqa: F811 - pytest fixture
     with engine.connect() as connection:
         return {
             "handoffs": connection.execute(

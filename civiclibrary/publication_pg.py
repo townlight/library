@@ -466,10 +466,8 @@ class LibraryPublicationPgRepository(LibraryPublicationRepository):
             approval = _approval_row(conn, self.scope_id, identifier, revision)
             if approval is not None:
                 approver_id = str(approval["actor_id"])
-                approved_sha256 = str(approval["sha256"])
             else:
                 approver_id = principal.actor_id.strip()
-                approved_sha256 = str(revision_row["sha256"])
             handoff_row, delivered = library_handoff.record_link(
                 conn,
                 identifier=identifier,

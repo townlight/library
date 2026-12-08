@@ -18,6 +18,7 @@ from civiclibrary.publication import (
     LibraryPublicationRepository,
     NotFound,
 )
+from civiclibrary.publication_pg import LibraryPublicationPgRepository
 
 STAFF = LibraryPrincipal("staff-1", "Staff One", frozenset({"library-staff"}))
 APPROVER = LibraryPrincipal(
@@ -68,7 +69,7 @@ def _history(repo, identifier):
         revision += 1
 
 
-def test_migration_copies_every_revision_approval_and_link(tmp_path, engine):
+def test_migration_copies_every_revision_approval_and_link(tmp_path, engine):  # noqa: F811 - pytest fixture
     sqlite_path = tmp_path / "library.sqlite3"
     sqlite_repo, identifiers = _build_sqlite_store(sqlite_path)
     before = sqlite_path.read_bytes()
