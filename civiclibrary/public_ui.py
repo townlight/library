@@ -41,7 +41,7 @@ def render_public_lookup_page() -> str:
   <section class="panel">
     <h2>Architecture</h2>
     <p><strong>Staff or patron question</strong> -> Townlight Library deterministic API -> Townlight Core foundation. Integrated library system adapters are future read-only designs, not v0.2.0 paths.</p>
-    <p>Dependency: <code>townlight-core==1.3.0.dev2</code>. Repo: <a href="https://github.com/townlight/library">CivicSuite/civiclibrary</a>.</p>
+    <p>Dependency: <code>townlight-core==1.3.0.dev3</code>. Repo: <a href="https://github.com/townlight/library">CivicSuite/civiclibrary</a>.</p>
   </section>
 </main>
 </body>
