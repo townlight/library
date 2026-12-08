@@ -2,7 +2,7 @@
 
 The database URL comes from ``TOWNLIGHT_LIBRARY_TEST_PG_URL`` when it is set,
 so a developer can point the tests at a throwaway server.  Otherwise a
-``postgres:16`` container is started with testcontainers, the same idea as
+``pgvector/pgvector:pg16`` container is started with testcontainers, the same idea as
 Core's ``tests/_postgres_fixture.py``.  When neither is available the tests
 skip with one clear reason instead of failing.
 
@@ -44,12 +44,12 @@ def pg_database():
             "variable to a disposable PostgreSQL database or install the dev extras"
         )
     try:
-        container = PostgresContainer("postgres:16")
+        container = PostgresContainer("pgvector/pgvector:pg16")
         container.start()
     except Exception as error:  # noqa: BLE001 - any start failure means no Docker
         pytest.skip(
             f"{PG_URL_ENV} is not set and Docker/testcontainers could not start "
-            f"postgres:16: {error}"
+            f"pgvector/pgvector:pg16: {error}"
         )
     try:
         url = container.get_connection_url()
