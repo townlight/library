@@ -2,43 +2,21 @@
 
 Builds a SQLite store with two items, three revisions, one approval and one
 link, migrates it, and compares each revision's number, content and SHA-256
-with the PostgreSQL copy.  Needs ``TOWNLIGHT_LIBRARY_TEST_PG_URL``; skips
-otherwise.
+with the PostgreSQL copy.  Uses the ``engine`` fixture from ``tests/_pg.py``:
+``TOWNLIGHT_LIBRARY_TEST_PG_URL`` when set, otherwise a testcontainers
+PostgreSQL container, or a skip when neither is available.
 """
 
-import os
 from datetime import datetime
 
-import pytest
 import sqlalchemy as sa
 
+from _pg import TABLES as _TABLES, engine, pg_database  # noqa: F401 - pytest fixtures
 from civiclibrary.migrate_sqlite_to_pg import migrate
 from civiclibrary.publication import (
     LibraryPrincipal,
     LibraryPublicationRepository,
     NotFound,
-)
-from civiclibrary.publication_pg import (
-    LibraryPublicationPgRepository,
-    ensure_library_schema,
-)
-
-PG_URL = os.environ.get("TOWNLIGHT_LIBRARY_TEST_PG_URL")
-
-pytestmark = pytest.mark.skipif(
-    not PG_URL,
-    reason="TOWNLIGHT_LIBRARY_TEST_PG_URL is not set; PostgreSQL tests need a disposable "
-    "database migrated with upgrade_to_head()",
-)
-
-_TABLES = (
-    "townlight_core_handoff_receipts",
-    "townlight_core_handoffs",
-    "townlight_core_source_links",
-    "library_source_link_receipts",
-    "townlight_core_source_approvals",
-    "townlight_core_source_revisions",
-    "townlight_core_source_items",
 )
 
 STAFF = LibraryPrincipal("staff-1", "Staff One", frozenset({"library-staff"}))
@@ -46,37 +24,6 @@ APPROVER = LibraryPrincipal(
     "approver-1", "Approver One", frozenset({"library-approver", "library-staff"})
 )
 SECRET = "PRIVATE-NOTE-DO-NOT-EXPORT"
-
-
-@pytest.fixture(scope="session", autouse=True)
-def _schema():
-    if not PG_URL:
-        return
-    engine = sa.create_engine(PG_URL)
-    try:
-        with engine.connect() as connection:
-            present = connection.execute(
-                sa.text("SELECT to_regclass('townlight_core_source_revisions')")
-            ).scalar()
-        if present is None:
-            from townlight_core.migrations.runner import upgrade_to_head
-
-            os.environ["DATABASE_URL"] = PG_URL
-            upgrade_to_head()
-        ensure_library_schema(engine)
-    finally:
-        engine.dispose()
-
-
-@pytest.fixture()
-def engine():
-    created = sa.create_engine(PG_URL)
-    with created.begin() as connection:
-        connection.execute(sa.text(f"TRUNCATE {', '.join(_TABLES)}"))
-    try:
-        yield created
-    finally:
-        created.dispose()
 
 
 def _build_sqlite_store(path):
