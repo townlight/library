@@ -3,7 +3,7 @@ set -euo pipefail
 echo "VERIFY-RELEASE: CivicLibrary v0.2.0"
 PYTHON_CANDIDATES=()
 [[ -n "${CIVICLIBRARY_RELEASE_PYTHON:-}" ]] && PYTHON_CANDIDATES+=("$CIVICLIBRARY_RELEASE_PYTHON")
-PYTHON_CANDIDATES+=(python python3 py "/mnt/c/Users/scott/AppData/Local/Microsoft/WindowsApps/python.exe")
+PYTHON_CANDIDATES+=(python python3 py)
 PYTHON_BIN=""
 for candidate in "${PYTHON_CANDIDATES[@]}"; do
   if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import build, pytest, ruff" >/dev/null 2>&1; then
