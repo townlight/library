@@ -24,7 +24,7 @@ Keep patron data in the library system. This workflow covers public program info
 
 ## Data and recovery
 
-The shared Windows host keeps `library.sqlite3` in its authoritative data root. Follow the Suite backup instructions to preserve the full Data and configuration with writers stopped. After recovery, reopen the original IDs and compare the saved revisions and receipts.
+The shared Windows host keeps Library workpapers in the shared PostgreSQL database when it is available; it is available in the Townlight for Windows 1.13.0.1 installation. On first start, existing data in `library.sqlite3` is copied once into PostgreSQL; the SQLite file stays unchanged. Follow the Suite backup instructions to preserve the full Data and configuration with writers stopped. After recovery, reopen the original IDs and compare the saved revisions and receipts.
 
 ## Windows 1.13.0.1 current release
 
@@ -34,30 +34,12 @@ Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh
 
 ## Historical standalone helper setup
 
-These install and API examples describe the historical v0.1.1 foundation.
+These historical notes describe the v0.1.1 foundation; the Windows 1.13.0.1 installation is the path for city staff. The Windows component depends on Townlight Core 1.3.0.dev4; the historical 0.1.1 prototype used civiccore 0.3.0.
 
-Install with:
-
-```bash
-python -m pip install -e ".[dev]"
-python -m uvicorn civiclibrary.main:app --host 127.0.0.1 --port 8143
-```
-
-Windows component dependency: `townlight-core==1.3.0.dev4`. Historical v0.1.1 prototype used `civiccore==0.3.0`.
-
-Optional persistence: set `CIVICLIBRARY_WORKPAPER_DB_URL` to enable SQLAlchemy-backed program answer and collection-guidance records. Leave it unset for deterministic stateless operation.
-
-Primary endpoints:
-
-- `GET /health` - service and Townlight Core version.
-- `GET /civiclibrary` - public sample UI.
-- `POST /api/v1/civiclibrary/policy-answer` - cited library policy answer draft.
-- `POST /api/v1/civiclibrary/program-answer` - program and event answer draft.
-- `POST /api/v1/civiclibrary/reference-search` - collection-metadata reference search.
-- `POST /api/v1/civiclibrary/collection-guidance` - collection-development guidance draft.
+Optional persistence: when IT configures the local workpaper database connection, program answers and collection guidance are saved as workpaper records. Leave it unconfigured for deterministic stateless operation.
 
 ## Architecture
 
 ![Townlight Library architecture](docs/architecture-civiclibrary.svg)
 
-Townlight Library is a module on top of Townlight Core. v0.1.1 is deterministic and local: no patron-record access, circulation actions, holds, fines, ILS replacement, live LLM calls, or connector runtime is shipped.
+Townlight Library is a module on top of Townlight Core. The module is at version 0.2.0; the historical 0.1.1 foundation was deterministic and local: no patron-record access, circulation actions, holds, fines, ILS replacement, live LLM calls, or connector runtime is shipped.

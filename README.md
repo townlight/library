@@ -24,7 +24,7 @@ Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh
 
 ## Historical standalone foundation
 
-Townlight Library v0.1.1 ships the municipal library support foundation for Townlight: cited library policy Q&A, program and event Q&A, optional database-backed program and collection notes, reference assistance over collection metadata, collection development guidance, FastAPI runtime, public sample UI, docs, tests, browser QA, and release gates.
+Townlight Library v0.1.1 ships the municipal library support foundation for Townlight: cited library policy Q&A, program and event Q&A, optional database-backed program and collection workpaper (a staff working document that is never published) records, reference assistance over collection metadata, collection development guidance, FastAPI runtime, public sample UI, docs, tests, browser QA, and release gates.
 
 It is not an integrated library system, patron-record access path, circulation workflow, holds or fines system, replacement for professional reference service, live LLM runtime, or library connector.
 
@@ -37,7 +37,7 @@ python -m uvicorn civiclibrary.main:app --host 127.0.0.1 --port 8143
 
 The Windows component depends on `townlight-core==1.3.0.dev4`; historical foundation v0.1.1 used the older `civiccore` pin.
 
-Set `CIVICLIBRARY_WORKPAPER_DB_URL` to persist program answers and collection guidance. Without it, Townlight Library remains deterministic and stateless.
+When IT configures the local workpaper database connection, program answers and collection guidance are saved. Without it, Townlight Library remains deterministic and stateless.
 
 ## License
 
