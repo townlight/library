@@ -42,7 +42,7 @@ Townlight Library v0.1.1 ships the municipal library support foundation for Town
 
 It is not an integrated library system, patron-record access path, circulation workflow, holds or fines system, replacement for professional reference service, live LLM runtime, or library connector.
 
-Install:
+Developer setup (not needed for the Windows installer):
 
 python -m pip install -e ".[dev]"
 python -m uvicorn civiclibrary.main:app --host 127.0.0.1 --port 8143
