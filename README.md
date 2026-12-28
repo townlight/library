@@ -2,6 +2,8 @@
 
 # Townlight Library
 
+Townlight Library, in the Townlight for Windows public beta, lets library staff approve public program information, publish it through Communications and archive it in Records. [A Fork Commons project](https://forkcommons.org/townlight.html#shipping-now).
+
 Townlight Library 0.2.0 is included in Townlight for Windows 1.13.0.3. Approve the source in Library, review and deliver it in Communications, then link the exact published archive from Records.
 
 [Signed Windows beta 1.13.0.3](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) · [Download signed MSI](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/Townlight-Windows-x64-1.13.0.3.msi) · [Checksums](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/SHA256SUMS-Windows-1.13.0.3.txt) · [Acceptance](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
