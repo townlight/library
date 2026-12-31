@@ -12,7 +12,7 @@ for file in README.md README.txt USER-MANUAL.md USER-MANUAL.txt CHANGELOG.md doc
     fi
   done
 done
-for file in CONTRIBUTING.md LICENSE LICENSE-CODE LICENSE-DOCS SECURITY.md SUPPORT.md CODE_OF_CONDUCT.md docs/architecture.md docs/architecture-civiclibrary.svg docs/github-discussions-seed.md; do
+for file in CONTRIBUTING.md LICENSE LICENSE-CODE LICENSE-DOCS SECURITY.md SUPPORT.md CODE_OF_CONDUCT.md docs/architecture.md docs/architecture-civiclibrary.svg docs/github-discussions-seed.md install-manifest.json docs/AGENT-API.md docs/llms.txt civiclibrary/agent_ready.py tests/test_agent_ready.py; do
   if [[ ! -f "$file" ]]; then
     echo "VERIFY-DOCS: FAILED missing $file"
     exit 1
