@@ -1,9 +1,19 @@
 from fastapi.testclient import TestClient
+import pytest
 
 from civiclibrary import __version__
 from civiclibrary.main import app
 
 client = TestClient(app)
+STAFF_HEADERS = {
+    "X-CivicLibrary-Staff-Key": "test-only-key",
+    "X-CivicLibrary-Role": "staff",
+}
+
+
+@pytest.fixture(autouse=True)
+def _configured_staff_key(monkeypatch) -> None:
+    monkeypatch.setenv("CIVICLIBRARY_STAFF_API_KEY", "test-only-key")
 
 
 def test_root_reports_honest_current_state():
@@ -40,6 +50,7 @@ def test_api_endpoints_return_deterministic_payloads():
 
     program = client.post(
         "/api/v1/civiclibrary/program-answer",
+        headers=STAFF_HEADERS,
         json={
             "question": "teen events",
             "programs": [
@@ -62,6 +73,7 @@ def test_api_endpoints_return_deterministic_payloads():
 
     guidance = client.post(
         "/api/v1/civiclibrary/collection-guidance",
+        headers=STAFF_HEADERS,
         json={"topic": "local history", "considerations": ["community demand"]},
     ).json()
     assert guidance["guidance_id"] is None

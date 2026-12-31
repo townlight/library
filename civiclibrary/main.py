@@ -167,10 +167,8 @@ def _workpaper_database_url() -> str | None:
 
 
 def _require_persisted_staff_key(http_request: Request) -> None:
-    """Require the staff key on persisted library workpaper routes when persistence is configured."""
+    """Require the staff key on persisted library workpaper routes."""
 
-    if _workpaper_database_url() is None:
-        return
     _require_staff_key(
         role=http_request.headers.get("X-CivicLibrary-Role"),
         staff_key=http_request.headers.get("X-CivicLibrary-Staff-Key"),

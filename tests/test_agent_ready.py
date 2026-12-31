@@ -147,8 +147,8 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Persisted library workpaper routes" in llms.text
     assert "API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens." in llms.text
     assert "agent tokens are blocked on all four" in llms.text
-    assert "When `CIVICLIBRARY_WORKPAPER_DB_URL` is configured, all four require" in llms.text
-    assert "stateless helpers without a login check when persistence is not configured" in llms.text
+    assert "All four always require the `X-CivicLibrary-Staff-Key` staff key" in llms.text
+    assert "without a login check" not in llms.text
     assert "None of the four routes check for a login" not in llms.text
     assert "CIVICLIBRARY_STAFF_API_KEY" in llms.text
     assert "- `/api/v1/civiclibrary/program-answer`\n" not in llms.text
@@ -194,7 +194,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Municipal publication windows" not in static_llms
     assert "Policy changes and token administration" in static_llms
     assert "## Operator Control Surface Status" in static_llms
-    assert "When `CIVICLIBRARY_WORKPAPER_DB_URL` is configured, all four require" in static_llms
+    assert "All four always require the `X-CivicLibrary-Staff-Key` staff key" in static_llms
     assert "civiccore_version" in static_api
     assert "1.3.0.dev6" in static_api
     assert "CIVICLIBRARY_STAFF_API_KEY" in static_api
@@ -257,17 +257,27 @@ def test_public_agents_off_switch_and_persisted_routes_still_work() -> None:
 
     # Persisted library workpaper routes remain reachable when public agents are off.
     program = public_client.post(
-        "/api/v1/civiclibrary/program-answer", json=PROGRAM_PAYLOAD
+        "/api/v1/civiclibrary/program-answer", headers=STAFF_HEADERS, json=PROGRAM_PAYLOAD
     )
     assert program.status_code == 200, program.text
     assert program.json()["answer_id"] is None
     guidance = public_client.post(
-        "/api/v1/civiclibrary/collection-guidance", json=GUIDANCE_PAYLOAD
+        "/api/v1/civiclibrary/collection-guidance", headers=STAFF_HEADERS, json=GUIDANCE_PAYLOAD
     )
     assert guidance.status_code == 200, guidance.text
     assert guidance.json()["guidance_id"] is None
-    assert public_client.get("/api/v1/civiclibrary/program-answer/example").status_code == 503
-    assert public_client.get("/api/v1/civiclibrary/collection-guidance/example").status_code == 503
+    assert (
+        public_client.get(
+            "/api/v1/civiclibrary/program-answer/example", headers=STAFF_HEADERS
+        ).status_code
+        == 503
+    )
+    assert (
+        public_client.get(
+            "/api/v1/civiclibrary/collection-guidance/example", headers=STAFF_HEADERS
+        ).status_code
+        == 503
+    )
 
 
 def test_public_rate_limit_and_health_exemption() -> None:
@@ -306,7 +316,9 @@ def test_public_rate_limit_and_health_exemption() -> None:
         assert limited_post.json()["error"]["code"] == "public_rate_limited"
 
     # Persisted library workpaper routes are not subject to the public bucket.
-    program = client.post("/api/v1/civiclibrary/program-answer", json=PROGRAM_PAYLOAD)
+    program = client.post(
+        "/api/v1/civiclibrary/program-answer", headers=STAFF_HEADERS, json=PROGRAM_PAYLOAD
+    )
     assert program.status_code == 200
 
     # A different client address gets its own bucket.

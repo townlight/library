@@ -10,6 +10,10 @@ from civiclibrary.programs import LibraryProgram
 
 
 client = TestClient(app)
+STAFF_HEADERS = {
+    "X-CivicLibrary-Staff-Key": "test-secret",
+    "X-CivicLibrary-Role": "staff",
+}
 PROGRAM = LibraryProgram("Teen craft night", "teens", "2026-05-10", "Accessible room")
 
 
@@ -70,11 +74,58 @@ def test_library_persistence_api_round_trip(monkeypatch, tmp_path: Path) -> None
 
 
 def test_get_program_without_persistence_returns_actionable_503(monkeypatch) -> None:
+    monkeypatch.setenv("CIVICLIBRARY_STAFF_API_KEY", "test-secret")
     monkeypatch.delenv("CIVICLIBRARY_WORKPAPER_DB_URL", raising=False)
     _dispose_workpaper_repository()
-    response = client.get("/api/v1/civiclibrary/program-answer/example")
+    response = client.get(
+        "/api/v1/civiclibrary/program-answer/example", headers=STAFF_HEADERS
+    )
     assert response.status_code == 503
     assert "Set CIVICLIBRARY_WORKPAPER_DB_URL" in response.json()["detail"]["fix"]
+
+
+def test_stateless_workpaper_routes_require_staff_key(monkeypatch) -> None:
+    monkeypatch.setenv("CIVICLIBRARY_STAFF_API_KEY", "test-secret")
+    monkeypatch.delenv("CIVICLIBRARY_WORKPAPER_DB_URL", raising=False)
+    _dispose_workpaper_repository()
+    anonymous_requests = (
+        (
+            "POST",
+            "/api/v1/civiclibrary/program-answer",
+            {"question": "teen events", "programs": [PROGRAM.__dict__]},
+        ),
+        ("GET", "/api/v1/civiclibrary/program-answer/example", None),
+        (
+            "POST",
+            "/api/v1/civiclibrary/collection-guidance",
+            {"topic": "local history", "considerations": ["community demand"]},
+        ),
+        ("GET", "/api/v1/civiclibrary/collection-guidance/example", None),
+    )
+    for method, path, payload in anonymous_requests:
+        response = client.request(method, path, json=payload)
+        assert response.status_code == 403, path
+        assert response.json()["detail"]["message"] == "Staff role required."
+
+    wrong_key = client.post(
+        "/api/v1/civiclibrary/program-answer",
+        headers={
+            "X-CivicLibrary-Role": "staff",
+            "X-CivicLibrary-Staff-Key": "wrong-key",
+        },
+        json={"question": "teen events", "programs": [PROGRAM.__dict__]},
+    )
+    assert wrong_key.status_code == 403
+    assert wrong_key.json()["detail"]["message"] == "Staff API key is missing or invalid."
+
+    monkeypatch.delenv("CIVICLIBRARY_STAFF_API_KEY", raising=False)
+    unconfigured = client.post(
+        "/api/v1/civiclibrary/collection-guidance",
+        headers=STAFF_HEADERS,
+        json={"topic": "local history", "considerations": ["community demand"]},
+    )
+    assert unconfigured.status_code == 503
+    assert "Staff API key auth is not configured." in unconfigured.text
 
 
 def test_get_guidance_missing_id_returns_actionable_404(monkeypatch, tmp_path: Path) -> None:
