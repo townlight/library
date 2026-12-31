@@ -6,8 +6,10 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from townlight_core import __version__ as CIVICCORE_VERSION
+from townlight_core.auth import staff_key_gate
 
 from civiclibrary import __version__
+from civiclibrary.agent_ready import mount_library_agent_ready
 from civiclibrary.collection import draft_collection_guidance
 from civiclibrary.persistence import (
     LibraryWorkpaperRepository,
@@ -27,6 +29,7 @@ app = FastAPI(
 
 _workpaper_repository: LibraryWorkpaperRepository | None = None
 _workpaper_db_url: str | None = None
+_require_staff_key = staff_key_gate("CIVICLIBRARY_STAFF_API_KEY", "X-CivicLibrary-Staff-Key")
 
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon() -> Response:
@@ -197,3 +200,6 @@ def _stored_guidance_response(stored: StoredCollectionGuidance) -> dict[str, obj
         "intellectual_freedom_note": stored.intellectual_freedom_note,
         "created_at": stored.created_at.isoformat(),
     }
+
+
+mount_library_agent_ready(app)

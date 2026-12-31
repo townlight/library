@@ -4,7 +4,9 @@
 
 Do not implement patron-record access, circulation actions, holds, fines, ILS replacement, live LLM calls, or library connectors in v0.1.1.
 
-Use `civiccore==0.3.0` and do not import from Townlight Core placeholder packages.
+Use `townlight-core==1.3.0.dev5` and do not import from Townlight Core placeholder packages.
+
+ForkCommons Agent-Ready Standard v1.0 wiring lives in `civiclibrary/agent_ready.py` (mounted from `civiclibrary/main.py`) with `install-manifest.json`, `docs/AGENT-API.md`, `docs/llms.txt`, and `tests/test_agent_ready.py`. Keep discovery, public OpenAPI, operator policy/tokens/audit, MCP, and the human-only gates aligned when routes change.
 
 ## CHECK TESTS TWICE RULE (Scott, Dec 10 2026) - every project, every agent, every time
 
