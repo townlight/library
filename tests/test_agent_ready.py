@@ -17,6 +17,7 @@ from townlight_core.agent_ready import load_policy_from_env
 
 from civiclibrary import __version__
 from civiclibrary.agent_ready import (
+    _DENIED_PREFIXES,
     ENV_PREFIX,
     PUBLIC_ROUTES,
     mount_library_agent_ready,
@@ -110,6 +111,8 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "# ForkCommons Agent-Ready Standard v1.0" in robots_text
     assert "Content-Signal: search=yes, ai-input=yes, ai-train=no" in robots_text
     assert robots_text.index("Allow:") < robots_text.index("Disallow:")
+    assert "Allow: /api/v1/civiclibrary/policy-answer" in robots_text
+    assert "Allow: /api/v1/civiclibrary/reference-search" in robots_text
 
     parser = robotparser.RobotFileParser()
     parser.parse(robots_text.splitlines())
@@ -157,6 +160,8 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     for item in schema["paths"].values():
         for operation in item.values():
             assert "security" not in operation
+    assert "/api/v1/civiclibrary/program-answer" in _DENIED_PREFIXES
+    assert "/api/v1/civiclibrary/collection-guidance" in _DENIED_PREFIXES
     for private_path in (
         "/api/v1/civiclibrary/program-answer",
         "/api/v1/civiclibrary/program-answer/{answer_id}",
