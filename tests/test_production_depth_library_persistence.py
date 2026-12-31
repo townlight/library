@@ -36,19 +36,28 @@ def test_repository_persists_program_answer_and_collection_guidance(tmp_path: Pa
 def test_library_persistence_api_round_trip(monkeypatch, tmp_path: Path) -> None:
     db_path = tmp_path / "civiclibrary-api.db"
     monkeypatch.setenv("CIVICLIBRARY_WORKPAPER_DB_URL", f"sqlite+pysqlite:///{db_path.as_posix()}")
+    monkeypatch.setenv("CIVICLIBRARY_STAFF_API_KEY", "test-secret")
+    headers = {
+        "X-CivicLibrary-Role": "staff",
+        "X-CivicLibrary-Staff-Key": "test-secret",
+    }
     _dispose_workpaper_repository()
     created_answer = client.post(
         "/api/v1/civiclibrary/program-answer",
+        headers=headers,
         json={"question": "teen events", "programs": [PROGRAM.__dict__]},
     )
     answer_id = created_answer.json()["answer_id"]
-    fetched_answer = client.get(f"/api/v1/civiclibrary/program-answer/{answer_id}")
+    fetched_answer = client.get(f"/api/v1/civiclibrary/program-answer/{answer_id}", headers=headers)
     created_guidance = client.post(
         "/api/v1/civiclibrary/collection-guidance",
+        headers=headers,
         json={"topic": "local history", "considerations": ["community demand"]},
     )
     guidance_id = created_guidance.json()["guidance_id"]
-    fetched_guidance = client.get(f"/api/v1/civiclibrary/collection-guidance/{guidance_id}")
+    fetched_guidance = client.get(
+        f"/api/v1/civiclibrary/collection-guidance/{guidance_id}", headers=headers
+    )
     _dispose_workpaper_repository()
     monkeypatch.delenv("CIVICLIBRARY_WORKPAPER_DB_URL")
     assert created_answer.status_code == 200
@@ -71,8 +80,13 @@ def test_get_program_without_persistence_returns_actionable_503(monkeypatch) -> 
 def test_get_guidance_missing_id_returns_actionable_404(monkeypatch, tmp_path: Path) -> None:
     db_path = tmp_path / "civiclibrary-missing.db"
     monkeypatch.setenv("CIVICLIBRARY_WORKPAPER_DB_URL", f"sqlite+pysqlite:///{db_path.as_posix()}")
+    monkeypatch.setenv("CIVICLIBRARY_STAFF_API_KEY", "test-secret")
+    headers = {
+        "X-CivicLibrary-Role": "staff",
+        "X-CivicLibrary-Staff-Key": "test-secret",
+    }
     _dispose_workpaper_repository()
-    response = client.get("/api/v1/civiclibrary/collection-guidance/missing")
+    response = client.get("/api/v1/civiclibrary/collection-guidance/missing", headers=headers)
     _dispose_workpaper_repository()
     monkeypatch.delenv("CIVICLIBRARY_WORKPAPER_DB_URL")
     assert response.status_code == 404

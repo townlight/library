@@ -47,7 +47,7 @@ Developer setup (not needed for the Windows installer):
 python -m pip install -e ".[dev]"
 python -m uvicorn civiclibrary.main:app --host 127.0.0.1 --port 8143
 
-The Windows component depends on townlight-core==1.3.0.dev4; on unreleased main, Townlight Library 0.2.0 depends on townlight-core==1.3.0.dev5; historical foundation v0.1.1 used the older civiccore pin.
+The Windows component depends on townlight-core==1.3.0.dev4; on unreleased main, Townlight Library 0.2.0 depends on townlight-core==1.3.0.dev6; historical foundation v0.1.1 used the older civiccore pin.
 
 When IT configures the local workpaper database connection, program answers and collection guidance are saved. Without it, Townlight Library remains deterministic and stateless.
 
@@ -56,10 +56,10 @@ Agent-Ready Standard v1.0
 Townlight Library implements the ForkCommons Agent-Ready Standard v1.0 (https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md).
 
 - Signed Windows release townlight-windows-v1.13.0.3: Level 1. install-manifest.json describes the signed MSI, checksums, silent install, headless bootstrap, and /health probe; the MSI ships Townlight Library 0.2.0 with Townlight Core 1.3.0.dev4.
-- Unreleased main (Townlight Core 1.3.0.dev5): Level 3. Adds /robots.txt, /llms.txt, /api/v1/public/openapi.json, operator-managed public-agent policy and shared per-client public rate limit, scoped delegated Bearer tokens, POST /api/v1/agent/mcp (tool library_health), and a bounded persisted audit log.
+- Unreleased main (Townlight Core 1.3.0.dev6): Level 3. Adds /robots.txt, /llms.txt, /api/v1/public/openapi.json, operator-managed public-agent policy and shared per-client public rate limit, scoped delegated Bearer tokens, POST /api/v1/agent/mcp (tool library_health), and a bounded persisted audit log.
 - Public routes: GET /health (exempt), GET /, GET /civiclibrary, and public compute POST routes POST /api/v1/civiclibrary/policy-answer and POST /api/v1/civiclibrary/reference-search.
 - Operator controls (API-only on unreleased main; dedicated UI/CLI pending): /api/v1/agent/policy, /api/v1/agent/tokens, DELETE /api/v1/agent/tokens/{id}, and /api/v1/agent/audit, secured by the X-CivicLibrary-Staff-Key staff key (CIVICLIBRARY_STAFF_API_KEY) with X-CivicLibrary-Role: staff. Delegated agent access is off until a scoped tl_agent_... Bearer token is minted and enabled.
-- Human-only gates: delegated agent Bearer tokens are blocked on the persisted library workpaper routes (POST /api/v1/civiclibrary/program-answer, GET /api/v1/civiclibrary/program-answer/{answer_id}, POST /api/v1/civiclibrary/collection-guidance, GET /api/v1/civiclibrary/collection-guidance/{guidance_id}), Agent Access controls, and API docs (/openapi.json, /docs, /redoc, /favicon.ico, /docs/oauth2-redirect). None of the four workpaper routes check for a login (pre-existing). Turning public agent access off returns 403 public_agents_disabled on the shared public routes and discovery for human visitors until it is turned back on; /health, /robots.txt, and the persisted workpaper routes keep working.
+- Human-only gates: delegated agent Bearer tokens are blocked on the persisted library workpaper routes (POST /api/v1/civiclibrary/program-answer, GET /api/v1/civiclibrary/program-answer/{answer_id}, POST /api/v1/civiclibrary/collection-guidance, GET /api/v1/civiclibrary/collection-guidance/{guidance_id}), Agent Access controls, and API docs (/openapi.json, /docs, /redoc, /favicon.ico, /docs/oauth2-redirect). When CIVICLIBRARY_WORKPAPER_DB_URL is configured, the four workpaper routes require the X-CivicLibrary-Staff-Key staff key (CIVICLIBRARY_STAFF_API_KEY) with X-CivicLibrary-Role: staff (without persistence configured they remain stateless helpers without a login check); Agent Access controls always require the staff key. Turning public agent access off returns 403 public_agents_disabled on the shared public routes and discovery for human visitors until it is turned back on; /health, /robots.txt, and the persisted workpaper routes keep working.
 
 See docs/AGENT-API.md and docs/llms.txt for the full route and policy reference.
 

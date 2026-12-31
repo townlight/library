@@ -77,7 +77,9 @@ _LLMS_STATUS_SECTION = (
     "and the persisted library workpaper routes (`POST /api/v1/civiclibrary/program-answer`, "
     "`GET /api/v1/civiclibrary/program-answer/{answer_id}`, "
     "`POST /api/v1/civiclibrary/collection-guidance`, "
-    "`GET /api/v1/civiclibrary/collection-guidance/{guidance_id}`) keep working.\n"
+    "`GET /api/v1/civiclibrary/collection-guidance/{guidance_id}`) keep working; when "
+    "`CIVICLIBRARY_WORKPAPER_DB_URL` is configured, all four persisted library workpaper "
+    "routes require the staff key.\n"
     "- Public rate limiting uses one shared per-client bucket across discovery (`/llms.txt`, "
     "`/api/v1/public/openapi.json`) and the public routes (`/`, `/civiclibrary`, and the public "
     "library helper POST routes).\n"
@@ -217,7 +219,7 @@ def _make_llms_wrapper(original: Any) -> Any:
         text = text.replace(
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.",
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.\n"
-            "- Persisted library workpaper routes (`POST /api/v1/civiclibrary/program-answer`, `GET /api/v1/civiclibrary/program-answer/{answer_id}`, `POST /api/v1/civiclibrary/collection-guidance`, `GET /api/v1/civiclibrary/collection-guidance/{guidance_id}`): agent tokens are blocked on all four. None of the four routes check for a login.\n"
+            "- Persisted library workpaper routes (`POST /api/v1/civiclibrary/program-answer`, `GET /api/v1/civiclibrary/program-answer/{answer_id}`, `POST /api/v1/civiclibrary/collection-guidance`, `GET /api/v1/civiclibrary/collection-guidance/{guidance_id}`): agent tokens are blocked on all four. When `CIVICLIBRARY_WORKPAPER_DB_URL` is configured, all four require the `X-CivicLibrary-Staff-Key` staff key (`CIVICLIBRARY_STAFF_API_KEY`) with `X-CivicLibrary-Role: staff` (stateless helpers without a login check when persistence is not configured).\n"
             "- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens.",
         )
         for route in _PUBLIC_POST_ROUTES:
