@@ -34,7 +34,7 @@ Townlight for Windows 1.13.0.3 was tested on the exact signed installer: a fresh
 
 ## Historical standalone helper setup
 
-These historical notes describe the v0.1.1 foundation; the Windows 1.13.0.3 installation is the path for city staff. The Windows 1.13.0.3 MSI ships Townlight Core 1.3.0.dev4; on unreleased `main`, Townlight Library 0.2.0 depends on Townlight Core 1.3.0.dev6; the historical 0.1.1 prototype used civiccore 0.3.0.
+These historical notes describe the v0.1.1 foundation; the Windows 1.13.0.3 installation is the path for city staff. The Windows 1.13.0.3 MSI ships Townlight Core 1.3.0.dev4; on unreleased `main`, Townlight Library 0.2.0 depends on Townlight Core 1.3.0.dev7; the historical 0.1.1 prototype used civiccore 0.3.0.
 
 Optional persistence: when IT configures the local workpaper database connection, program answers and collection guidance are saved as workpaper records. Leave it unconfigured for deterministic stateless operation.
 
