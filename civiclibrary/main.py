@@ -163,7 +163,8 @@ def get_collection_guidance(guidance_id: str, http_request: Request) -> dict[str
 
 
 def _workpaper_database_url() -> str | None:
-    return os.environ.get("CIVICLIBRARY_WORKPAPER_DB_URL")
+    raw = os.environ.get("CIVICLIBRARY_WORKPAPER_DB_URL")
+    return raw.strip() or None if raw is not None else None
 
 
 def _require_persisted_staff_key(http_request: Request) -> None:
