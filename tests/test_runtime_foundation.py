@@ -1,9 +1,19 @@
 from fastapi.testclient import TestClient
+import pytest
 
 from civiclibrary import __version__
 from civiclibrary.main import app
 
 client = TestClient(app)
+STAFF_HEADERS = {
+    "X-CivicLibrary-Staff-Key": "test-only-key",
+    "X-CivicLibrary-Role": "staff",
+}
+
+
+@pytest.fixture(autouse=True)
+def _configured_staff_key(monkeypatch) -> None:
+    monkeypatch.setenv("CIVICLIBRARY_STAFF_API_KEY", "test-only-key")
 
 
 def test_root_reports_honest_current_state():
@@ -20,7 +30,7 @@ def test_health_reports_civiccore_pin():
         "status": "ok",
         "service": "civiclibrary",
         "version": "0.2.0",
-        "civiccore_version": "1.3.0.dev5",
+        "civiccore_version": "1.3.0.dev6",
     }
 
 
@@ -28,7 +38,7 @@ def test_public_ui_contains_version_boundaries_and_dependency():
     text = client.get("/civiclibrary").text
     assert "Townlight Library v0.2.0" in text
     assert "No patron record access" in text
-    assert "townlight-core==1.3.0.dev5" in text
+    assert "townlight-core==1.3.0.dev6" in text
 
 
 def test_api_endpoints_return_deterministic_payloads():
@@ -40,6 +50,7 @@ def test_api_endpoints_return_deterministic_payloads():
 
     program = client.post(
         "/api/v1/civiclibrary/program-answer",
+        headers=STAFF_HEADERS,
         json={
             "question": "teen events",
             "programs": [
@@ -62,6 +73,7 @@ def test_api_endpoints_return_deterministic_payloads():
 
     guidance = client.post(
         "/api/v1/civiclibrary/collection-guidance",
+        headers=STAFF_HEADERS,
         json={"topic": "local history", "considerations": ["community demand"]},
     ).json()
     assert guidance["guidance_id"] is None

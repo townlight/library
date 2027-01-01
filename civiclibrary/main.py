@@ -2,7 +2,7 @@
 
 import os
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from townlight_core import __version__ as CIVICCORE_VERSION
@@ -83,7 +83,7 @@ def root() -> dict[str, str]:
             "ILS replacement, circulation actions, live LLM calls, and connector runtime are "
             "not implemented yet."
         ),
-        "next_step": "Post-v0.1.1 roadmap: read-only ILS metadata adapter design",
+        "next_step": "Post-0.2.0 roadmap: read-only ILS metadata adapter design",
     }
 
 
@@ -108,7 +108,8 @@ def policy_answer(request: PolicyQuestionRequest) -> dict[str, object]:
 
 
 @app.post("/api/v1/civiclibrary/program-answer")
-def program_answer(request: ProgramQuestionRequest) -> dict[str, object]:
+def program_answer(request: ProgramQuestionRequest, http_request: Request) -> dict[str, object]:
+    _require_persisted_staff_key(http_request)
     if _workpaper_database_url() is not None:
         stored = _get_workpaper_repository().create_program_answer(
             question=request.question,
@@ -121,7 +122,8 @@ def program_answer(request: ProgramQuestionRequest) -> dict[str, object]:
 
 
 @app.get("/api/v1/civiclibrary/program-answer/{answer_id}")
-def get_program_answer(answer_id: str) -> dict[str, object]:
+def get_program_answer(answer_id: str, http_request: Request) -> dict[str, object]:
+    _require_persisted_staff_key(http_request)
     if _workpaper_database_url() is None:
         raise HTTPException(status_code=503, detail={"message":"Townlight Library workpaper persistence is not configured.","fix":"Set CIVICLIBRARY_WORKPAPER_DB_URL to retrieve persisted program answers."})
     stored = _get_workpaper_repository().get_program_answer(answer_id)
@@ -136,7 +138,8 @@ def reference_search(request: ReferenceSearchRequest) -> dict[str, object]:
 
 
 @app.post("/api/v1/civiclibrary/collection-guidance")
-def collection_guidance(request: CollectionGuidanceRequest) -> dict[str, object]:
+def collection_guidance(request: CollectionGuidanceRequest, http_request: Request) -> dict[str, object]:
+    _require_persisted_staff_key(http_request)
     if _workpaper_database_url() is not None:
         stored = _get_workpaper_repository().create_collection_guidance(
             topic=request.topic,
@@ -149,7 +152,8 @@ def collection_guidance(request: CollectionGuidanceRequest) -> dict[str, object]
 
 
 @app.get("/api/v1/civiclibrary/collection-guidance/{guidance_id}")
-def get_collection_guidance(guidance_id: str) -> dict[str, object]:
+def get_collection_guidance(guidance_id: str, http_request: Request) -> dict[str, object]:
+    _require_persisted_staff_key(http_request)
     if _workpaper_database_url() is None:
         raise HTTPException(status_code=503, detail={"message":"Townlight Library workpaper persistence is not configured.","fix":"Set CIVICLIBRARY_WORKPAPER_DB_URL to retrieve persisted collection guidance."})
     stored = _get_workpaper_repository().get_collection_guidance(guidance_id)
@@ -160,6 +164,15 @@ def get_collection_guidance(guidance_id: str) -> dict[str, object]:
 
 def _workpaper_database_url() -> str | None:
     return os.environ.get("CIVICLIBRARY_WORKPAPER_DB_URL")
+
+
+def _require_persisted_staff_key(http_request: Request) -> None:
+    """Require the staff key on persisted library workpaper routes."""
+
+    _require_staff_key(
+        role=http_request.headers.get("X-CivicLibrary-Role"),
+        staff_key=http_request.headers.get("X-CivicLibrary-Staff-Key"),
+    )
 
 
 def _get_workpaper_repository() -> LibraryWorkpaperRepository:
